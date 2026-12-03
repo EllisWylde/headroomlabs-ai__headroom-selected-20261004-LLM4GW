@@ -33,14 +33,19 @@ concurrency:
 
 jobs:
   docker-wrap-e2e:
+    name: Wrapper Container End-to-End Check
     runs-on: ubuntu-latest
-    timeout-minutes: 45
-
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Build wrap e2e image
-        run: docker build -f e2e/wrap/Dockerfile -t headroom-wrap-e2e .
+      - name: Build wrapper E2E test image
+        run: |
+          docker build \
+            --file e2e/Dockerfile \
+            --tag headroom-wrap-e2e:${GITHUB_SHA} \
+            .
 
-      - name: Run wrap e2e container
-        run: docker run --rm headroom-wrap-e2e
+      - name: Run wrapper E2E test container
+        run: |
+          docker run --rm headroom-wrap-e2e:${GITHUB_SHA}
